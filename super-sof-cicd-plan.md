@@ -403,26 +403,6 @@ Implemented: two rule branches.
 
 ---
 
-## 4. Key Differences from revamp-gw
-
-| Aspect | revamp-gw | super-sof |
-|---|---|---|
-| Version source | `gradle.properties` + branch suffix | Git tag (strip `v` prefix) |
-| Publish trigger | `release/*` branches + tags | Tags only (`v*`) for versioned image; manual SHA image for feature/bugfix/hotfix |
-| Feature image | Not supported | Manual publish with `sha-<SHA>` tag |
-| Notify environments | All envs on tag | Stage-aware (alpha/beta/rc/prod) |
-| Artifact metadata | None | VERSION, GIT_COMMIT, BUILD_TIME injected into image |
-| build-info.json | None | Generated in Prepare, embedded in image |
-| Operator image | Yes (billing-service) | Removed |
-| Settings file | `settings.gradle.kts` (Kotlin) | `settings.gradle` (Groovy) |
-| Image path | `gateway/$CI_PROJECT_NAME` | `super-sof/$CI_PROJECT_NAME` |
-| Dependencies | Nexus `Gateway` repo | Nexus `super-sof` group + `sof-core` hosted |
-| Shared libs | `fawry-gateway-platform` | `sof-core` + `shared-kernel` |
-| Library publish | n/a | Generic `.dependency-nexus.gitlab-ci.yml` covers both libs |
-| Rollback | Not defined | Redeploy previous production tag |
-
----
-
 ## 5. Service `build.gradle` Changes (DONE for in-tree services)
 
 ### 5.1. Version Injection
