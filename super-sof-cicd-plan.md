@@ -1,42 +1,84 @@
 ---
 name: Super-SOF CI/CD Pipeline
-overview: Complete GitLab CI/CD pipeline for all 16 super-sof repos. Covers service pipelines, library pipelines (sof-core + shared-kernel), Dockerfile, Nexus integration, and stage-aware promotion. Aligned with Snippet 10 branch/versioning strategy.
+overview: Complete GitLab CI/CD pipeline for all 16 super-sof repos plus Helm/ConfigMap status for the super-sof-test namespace. CI work is largely complete; current focus is Helm port fixes and a planned ConfigMap/Secret population round.
 todos:
   - id: fix-prepare
     content: Fix `01-prepare/prepare.yml` - tag-based versioning, Groovy parsing, build-info.json
-    status: pending
+    status: completed
   - id: fix-sof-core-prepare
-    content: Fix `01-prepare/sof-core-prepare.yml` - tag-based versioning, remove develop-only rule
-    status: pending
+    content: Fix `01-prepare/sof-core-prepare.yml` - tag-based versioning, remove develop-only rule (replaced by generic `dependency-prepare.yml`)
+    status: completed
   - id: fix-build
-    content: Fix `02-build/build.yml` - add `./` prefix, add `-PbuildVersion`, pass build-info.json
-    status: pending
+    content: Fix `02-build/build.yml` - use `gradle` command, add `-PbuildVersion`, pass build-info.json
+    status: completed
   - id: fix-sof-core-build
-    content: Fix `02-build/sof-core-build.yml` - remove develop-only rule, add version injection
-    status: pending
+    content: Fix `02-build/sof-core-build.yml` - remove develop-only rule, add version injection (replaced by generic `dependency-build.yml`)
+    status: completed
   - id: fix-main-pipeline
     content: Fix `.super-sof.gitlab-ci.yml` - change `superinclude` to `include`
-    status: pending
+    status: completed
   - id: fix-sof-core-pipeline
-    content: Fix `.sof-core.gitlab-ci.yml` - add nexus publish include
-    status: pending
+    content: Fix `.sof-core.gitlab-ci.yml` - add nexus publish include (replaced by generic `.dependency-nexus.gitlab-ci.yml` covering sof-core AND shared-kernel)
+    status: completed
   - id: fix-sof-core-nexus
-    content: Fix `04-publish/sof-core-nexus-publish.yml` - uncomment publish command, fix module names
-    status: pending
+    content: Fix `04-publish/sof-core-nexus-publish.yml` - uncomment publish command, fix module names (replaced by generic `dependency-nexus-publish.yml`)
+    status: completed
   - id: create-notify
     content: Create `05-notify/notify_idp.yml` - stage-aware IDP notification
-    status: pending
+    status: completed
   - id: create-shared-kernel-pipeline
-    content: Create `.shared-kernel.gitlab-ci.yml` + shared-kernel prepare/build/nexus-publish
-    status: pending
+    content: Create `.shared-kernel.gitlab-ci.yml` + shared-kernel prepare/build/nexus-publish (covered by generic `.dependency-nexus.gitlab-ci.yml`)
+    status: completed
   - id: update-build-gradle-services
-    content: Update build.gradle in all 10 services - version property + Nexus repos
-    status: pending
+    content: Update build.gradle in services - version property + Nexus repos (local copies updated; awaiting push per repo)
+    status: completed
   - id: update-build-gradle-libs
-    content: Update build.gradle in sof-core + shared-kernel - Nexus publishing block
-    status: pending
+    content: Update build.gradle in sof-core - Nexus publishing block (sof-core done; shared-kernel still pending)
+    status: completed
   - id: remove-operator-publish
     content: Remove or disable `04-publish/publish_operator.yml` (copied from revamp-gw, not needed)
+    status: completed
+  - id: fix-shared-kernal-typo
+    content: Fix typo in `00-init/variables.yml` workflow rule (`shared-kernal` -> `shared-kernel`)
+    status: pending
+  - id: update-balance-status
+    content: Reflect that `balance-and-financial-reporting-service` repo now has source code (move from Tier 0 empty to Tier 1 ready) - tracked in §0.1
+    status: completed
+  - id: helm-fix-config-server-ports
+    content: Fix container/probe/service ports for config-server (8080 -> 8119, add gRPC 9119) in `apps-helm-charts/super-sof/config-server/values/super-sof-test-values.yaml`
+    status: pending
+  - id: helm-fix-debit-ports
+    content: Fix container/probe/service ports for debit-transaction-service (8080 -> 8086, 9090 -> 9096) in `apps-helm-charts/super-sof/debit-transaction-service/values/super-sof-test-values.yaml`
+    status: pending
+  - id: helm-fix-payment-notification-ports-and-image
+    content: Fix container/probe/service ports for payment-notification-service (8080 -> 8085, add gRPC 9095) AND fix wrong image repo in `apps-helm-charts/super-sof/payment-notification-service/values/super-sof-test-values.yaml`
+    status: pending
+  - id: helm-fix-ledger-grpc-port
+    content: Fix gRPC port for ledger-service (9082 -> 9092) in `apps-helm-charts/super-sof/ledger-service/values/super-sof-test-values.yaml`
+    status: pending
+  - id: helm-rename-velocity-chart
+    content: Rename `Chart.yaml` name from `velocity-fraud-service` to `velocity-and-fraud-detection-service`
+    status: pending
+  - id: helm-add-secrets
+    content: Add Helm Secret block + envFromSecret for DB credentials in all 8 charts (deferred until DB host/credentials confirmed)
+    status: pending
+  - id: helm-populate-configmaps
+    content: Replace `# Database` stub in each chart with full per-service `application.properties` body (see §12) (deferred)
+    status: pending
+  - id: app-align-ports-with-wiki
+    content: Update `application.properties` in ledger / debit / payment-notification / sof-api-gateway-transformers to align port defaults with the wiki (developer-side ticket)
+    status: pending
+  - id: service-repos-adopt-shared-ci
+    content: Each service repo replaces its custom `.gitlab-ci.yml` with the shared `super-sof/.super-sof.gitlab-ci.yml` include (developer-side ticket per repo)
+    status: pending
+  - id: shared-kernel-pipeline-wire
+    content: Add `.gitlab-ci.yml` to shared-kernel + Nexus publishing block in its `build.gradle`
+    status: pending
+  - id: common-services-scope-decision
+    content: Decide whether `common-services/velocity-and-fraud-detection-service` and `common-services/user-management-service` adopt `.super-sof.gitlab-ci.yml`
+    status: pending
+  - id: fawry-platform-libs-publish
+    content: Publish `fawry-api-gateway-starter` + `fawry-gateway-transformation-api` to Nexus (unblocks `sof-api-gateway-transformers` build)
     status: pending
 isProject: false
 ---
@@ -46,51 +88,55 @@ isProject: false
 ## Context
 
 - **16 Total Repos** in the `super-sof/` GitLab group
-- **10 Repos with source code** (ready for pipelines with varying levels of small changes)
-- **6 Empty repos** (cloned but no source yet -- future development)
+- **11 Repos with source code** (10 services + 1 shared lib `sof-core` + library `shared-kernel`)
+- **5 Empty repos** (cloned but no source yet -- future development)
 - **2 Shared libraries**: `sof-core` (gRPC stubs) + `shared-kernel` (Kafka + outbox + security)
 - **Tech Stack**: Java 21, Spring Boot 3.x, Gradle, Oracle, gRPC, Kafka
-- **Reference Pipeline**: [gitlab-ci-files/revamp-gw/.revamp-gw.gitlab-ci.yml](gitlab-ci-files/revamp-gw/.revamp-gw.gitlab-ci.yml)
-- **Branch Strategy**: [Snippet 10 - 10/README.md](10/README.md)
+- **Reference Pipeline**: [gitlab-ci-files/revamp-gw/.revamp-gw.gitlab-ci.yml](../gitlab-ci-files/revamp-gw/.revamp-gw.gitlab-ci.yml)
+- **Branch Strategy**: [10/README.md](../10/README.md)
+- **Helm charts**: [apps-helm-charts/super-sof/](../apps-helm-charts/super-sof/)
+- **Argo CD**: [argocd-infrastructure/application-sets/super-sof/non-prod/super-sof-test-appset.yaml](../argocd-infrastructure/application-sets/super-sof/non-prod/super-sof-test-appset.yaml)
+- **Target namespace**: `super-sof-test`
+- **Architecture wiki**: `super-sof.wiki/` (single source of truth for ports)
 
 ---
 
 ## 0. Full Repo Inventory & Readiness Assessment
 
-### 0.1. Repos WITH Source Code (10 repos)
+### 0.1. Repos WITH Source Code (11 repos)
 
 #### Tier 1: Ready for pipeline NOW (standard services using `.super-sof.gitlab-ci.yml`)
 
-| # | Repo | Spring Boot | gRPC | Kafka | sof-core dep | Ports | Small Changes Needed |
-|---|------|-------------|------|-------|-------------|-------|---------------------|
-| 1 | `merchant-configuration-service` | 3.4.3 | server | no | yes | 8080/9090 | build.gradle: version + Nexus repos |
-| 2 | `account-management-service` | 3.4.3 | server | no | yes | 8081/9091 | build.gradle: version + Nexus repos (has includeBuild for sof-core -- OK, auto-disabled in CI) |
-| 3 | `config-server` | 3.4.3 | no | yes (Redis+Kafka) | yes | 8080 | build.gradle: version + Nexus repos |
-| 4 | `debit-transaction-service` | 3.4.3 | server+client | yes | yes | 8080/9090 | build.gradle: version + Nexus repos (has includeBuild for sof-core -- OK) |
-| 5 | `payment-notification-service` | 3.4.3 | client | yes | yes | 8080 | build.gradle: version + Nexus repos |
-| 6 | `ledger-service` | **3.2.2** | consumer | yes (Kafka consumer) | yes | 8082/9082 | build.gradle: version + Nexus repos. **Note**: Spring Boot 3.2.2 (older than others at 3.4.3) -- works fine, just flagging |
+| # | Repo | Spring Boot | gRPC | Kafka | sof-core dep | Wiki Ports (HTTP/gRPC) | Helm chart | Small Changes Needed |
+|---|------|-------------|------|-------|-------------|------------------------|------------|---------------------|
+| 1 | `merchant-configuration-service` | 3.4.3 | server | no | yes | 8080 / 9090 | exists | none (CI ready, ports OK) |
+| 2 | `account-management-service` | 3.4.3 | server | no | yes | 8081 / 9091 | exists | none (CI ready, ports OK) |
+| 3 | `config-server` | 3.4.3 | server | yes (Redis+Kafka) | yes | 8119 / 9119 | exists, **wrong ports** | Helm port fix |
+| 4 | `debit-transaction-service` | 3.4.3 | server+client | yes | yes | 8086 / 9096 | exists, **wrong ports** | Helm port fix + app properties gRPC port (9086 -> 9096) |
+| 5 | `payment-notification-service` | 3.4.3 | client+server | yes | yes | 8085 / 9095 | exists, **wrong ports + wrong image** | Helm port fix + image fix + app gRPC enable on 9095 |
+| 6 | `ledger-service` | **3.2.2** | consumer+server | yes | yes | 8082 / 9092 | exists, gRPC port off | Helm gRPC port (9082 -> 9092) + app properties (9082 -> 9092) |
+| 7 | `balance-and-financial-reporting-service` | 3.4.3 | server | yes | yes | 8089 / 9099 | **missing** | Build CI ready; Helm chart deferred |
 
 #### Tier 2: Ready but need special handling
 
 | # | Repo | Type | Issue | Pipeline File |
 |---|------|------|-------|---------------|
-| 7 | `sof-api-gateway-transformers` | Spring Cloud Gateway app | Depends on `com.fawry.platform:fawry-api-gateway-starter:1.0.0` + `fawry-gateway-transformation-api:1.0.0` from `mavenLocal()`. **These need to be available in Nexus or another repo for CI to build.** | `.super-sof.gitlab-ci.yml` |
-| 8 | `sof-ledger-test-producer` | Test utility | Internal test tool. Does it need a full pipeline (image + deploy) or just build/test? Does NOT depend on sof-core. | `.super-sof.gitlab-ci.yml` (if deploying) |
+| 8 | `sof-api-gateway-transformers` | Spring Cloud Gateway app | Depends on `com.fawry.platform:fawry-api-gateway-starter:1.0.0` + `fawry-gateway-transformation-api:1.0.0` (currently `mavenLocal()`). Needs publishing to Nexus. App `server.port=8080`, wiki and Helm say 8110 (dev ticket). | `.super-sof.gitlab-ci.yml` |
+| 9 | `sof-ledger-test-producer` | Test utility | Internal test tool. Open question: full pipeline (image + deploy) or build-only? Does NOT depend on sof-core. Helm chart not yet created. | `.super-sof.gitlab-ci.yml` (if deploying) |
 
-#### Tier 3: Shared Libraries (need library pipeline, NOT Docker image)
+#### Tier 3: Shared Libraries (use `.dependency-nexus.gitlab-ci.yml`, no Docker image)
 
 | # | Repo | Modules | Current Publishing | Pipeline File |
 |---|------|---------|-------------------|---------------|
-| 9 | `sof-core` | single module (`com.fawry.sof:sof-core`) | `publishToMavenLocal` only | `.sof-core.gitlab-ci.yml` |
-| 10 | `shared-kernel` | multi-module: `core-security` + `core-message` (`com.fawry.shared.kernel:*`) | `publishToMavenLocal` only, no remote registry | **NEW**: `.shared-kernel.gitlab-ci.yml` |
+| 10 | `sof-core` | single module (`com.fawry.sof:sof-core`) | Nexus hosted `sof-core` repo, via CI | `.dependency-nexus.gitlab-ci.yml` (generic) |
+| 11 | `shared-kernel` | multi-module: `core-security` + `core-message` (`com.fawry.shared.kernel:*`) | Local only, no remote registry yet | `.dependency-nexus.gitlab-ci.yml` (generic) - pending wire-up |
 
-### 0.2. Repos WITHOUT Source Code (6 repos -- empty clones)
+### 0.2. Repos WITHOUT Source Code (5 repos -- empty clones)
 
-These repos exist on GitLab but have no source code checked out. Pipelines cannot be written until code is pushed.
+These repos exist on GitLab but have no source code yet. Pipelines and Helm charts cannot be written until code is pushed.
 
 | # | Repo | Status |
 |---|------|--------|
-| 11 | `balance-and-financial-reporting-service` | empty clone (only `.git/`) |
 | 12 | `payment-validation-service` | empty clone (only `.git/`) |
 | 13 | `refund-service` | empty clone (only `.git/`) |
 | 14 | `reversal-service` | empty clone (only `.git/`) |
@@ -100,17 +146,17 @@ These repos exist on GitLab but have no source code checked out. Pipelines canno
 ### 0.3. Dependency Graph
 
 ```
-                    Maven Central (proxy via Nexus)
+                    Maven Central (proxy via Nexus super-sof group)
                               |
                     +---------+---------+
                     |                   |
                 sof-core          shared-kernel
               (gRPC stubs)      (Kafka + Outbox)
                     |                   |
-        +-----------+-----------+       | (not yet consumed,
-        |     |     |     |     |       |  but will be by
-        v     v     v     v     v       |  services that use
-       MCS   AMS   CS    DTS   PNS     |  Kafka outbox)
+        +-----------+-----+-----+       |
+        |     |     |     |     |       |
+        v     v     v     v     v       |
+       MCS   AMS   CS    DTS   PNS     BFR  (consumers)
                                         |
                     +-------------------+
                     |
@@ -118,53 +164,57 @@ These repos exist on GitLab but have no source code checked out. Pipelines canno
 
     sof-api-gateway-transformers
         |
-        +--- fawry-api-gateway-starter:1.0.0      (WHERE?)
-        +--- fawry-gateway-transformation-api:1.0.0 (WHERE?)
+        +--- fawry-api-gateway-starter:1.0.0          (needs Nexus publish)
+        +--- fawry-gateway-transformation-api:1.0.0   (needs Nexus publish)
 
     MCS  = merchant-configuration-service
     AMS  = account-management-service
     CS   = config-server
     DTS  = debit-transaction-service
     PNS  = payment-notification-service
+    BFR  = balance-and-financial-reporting-service
 ```
 
 ---
 
-## 0.4. Nexus Repository Setup
+## 0.4. Nexus Repository Setup (DONE)
 
-**User will create 2 Nexus repos:**
+| Nexus Repo | Type | Purpose | Status |
+|---|---|---|---|
+| `super-sof` | **group** | Aggregates Maven Central proxy + sof-core hosted (and later shared-kernel) | Created |
+| `maven-central` | **proxy** | Public Maven Central via Nexus | Created |
+| `sof-core` | **hosted** | Receives `com.fawry.sof:sof-core` artifacts from CI | Created |
+| `shared-kernel` | **hosted** | Will receive `com.fawry.shared.kernel:*` (pending) | Pending |
+| `gradle-services` | **proxy** | Optional - for Gradle wrapper distribution | Created (kept for reference) |
 
-| Nexus Repo | Type | Purpose |
-|---|---|---|
-| `super-sof-proxy` (or similar) | **proxy** | Proxies Maven Central -- all services resolve external deps through this |
-| `super-sof-releases` (or similar) | **hosted** | Upload `sof-core` (and eventually `shared-kernel`) -- consumed by services |
+**CI/CD variables set at the `super-sof` GitLab group level**: `NEXUS_USERNAME`, `NEXUS_PASSWORD`, `HARBOR_99_USER`, `HARBOR_99_PASSWORD`.
+
+**Outstanding bug**: `gitlab-ci-files/super-sof/00-init/variables.yml` workflow rule uses `shared-kernal` (typo) - should be `shared-kernel`.
 
 **Required `build.gradle` repository block for all services:**
+
 ```groovy
 repositories {
     maven {
-        name = 'SuperSofReleases'
-        url = uri("https://nexus.zone10.fawry.io/repository/super-sof-releases/")
+        name = 'SuperSofGroup'
+        url = uri("https://nexus.zone10.fawry.io/repository/super-sof/")
         credentials {
             username = findProperty('NexusUsername') ?: ''
             password = findProperty('NexusPassword') ?: ''
         }
     }
-    maven {
-        name = 'SuperSofProxy'
-        url = uri("https://nexus.zone10.fawry.io/repository/super-sof-proxy/")
-    }
-    mavenLocal()  // keep for local dev, CI won't have ~/.m2
+    mavenLocal()
 }
 ```
 
 **Required `build.gradle` publishing block for sof-core + shared-kernel:**
+
 ```groovy
 publishing {
     repositories {
         maven {
-            name = 'SuperSofReleases'
-            url = uri("https://nexus.zone10.fawry.io/repository/super-sof-releases/")
+            name = 'SuperSofPublish'
+            url = uri(findProperty('NexusPublishUrl') ?: '')
             credentials {
                 username = findProperty('NexusUsername') ?: ''
                 password = findProperty('NexusPassword') ?: ''
@@ -174,13 +224,13 @@ publishing {
 }
 ```
 
-CI passes credentials via: `-PNexusUsername=$NEXUS_USERNAME -PNexusPassword=$NEXUS_PASSWORD`
+CI passes credentials via: `-PNexusUsername=$NEXUS_USERNAME -PNexusPassword=$NEXUS_PASSWORD -PNexusPublishUrl=$NEXUS_PUBLISH_URL -PNexusGroupUrl=$NEXUS_GROUP_URL`
 
 ---
 
 ## 1. How the Pipeline Maps to the Branch Strategy
 
-The strategy defines 5 branch types and 4 version stages (alpha, beta, rc, production). The pipeline enforces two core rules from section 3.4:
+The strategy defines 5 branch types and 4 version stages (alpha, beta, rc, production). The pipeline enforces two core rules from section 3.4 of [10/README.md](../10/README.md):
 
 - **"Version source of truth is the Git tag"** -- CI derives version from `v*` tags, never from source code
 - **"Artifacts are immutable -- build once, promote across environments"** -- same image, new environment
@@ -198,8 +248,6 @@ The strategy defines 5 branch types and 4 version stages (alpha, beta, rc, produ
 | **Notify IDP** | no | no | no | manual | manual | manual | manual |
 
 ### 1.2. Notify IDP -- Stage-Aware Environment Mapping
-
-Per section 3.6.1, each version stage maps to specific environments:
 
 | Tag Pattern | Version Stage | Environments Unlocked | Who Signs Off |
 |---|---|---|---|
@@ -246,124 +294,44 @@ Developer wants QA on feature environment? --> Manually trigger "Publish Feature
 QA validates --> Open MR into release/x.y --> Code review --> Merge --> Delete feature branch
 ```
 
-**Pipeline jobs that run on feature branch push**: Prepare, Build only
-**Optional manual job**: Publish Feature Image (SHA-tagged, for QA testing)
-
 ### 2.2. Release Promotion (Section 3.5.2)
 
-This is the main flow, showing the full journey from alpha to production:
-
 ```
-Step 1: Create release branch
-     |
-     Release Manager creates release/1.2 from main
-     Push triggers: Prepare + Build + SAST (validates code compiles, no security issues)
-     No publish (no tag yet)
-     |
-Step 2: Merge features
-     |
-     MR feature/STORY-123 --> release/1.2 (push triggers Build + SAST again)
-     MR feature/STORY-456 --> release/1.2
-     |
-Step 3: Release cut -- declare alpha.1
-     |
-     Release Manager tags: git tag v1.2.0-alpha.1 && git push origin v1.2.0-alpha.1
-     |
-     +---> Prepare: VERSION=1.2.0-alpha.1
-     +---> Build:   gradle bootJar -PbuildVersion=1.2.0-alpha.1
-     +---> SAST:    static analysis
-     +---> Publish: harbor99.fawry.io/super-sof/<service>/openshift:1.2.0-alpha.1
-     +---> Container Scan: scans the published image
-     +---> Notify IDP: [MANUAL] environments=["testing","regression"]
-     |                  RM clicks --> IDP deploys 1.2.0-alpha.1 to testing + regression
-     |
-Step 4: Stabilize (bug fixes on release/1.2)
-     |
-     bugfix/BUG-789 --> MR into release/1.2
-     More alpha tags as bugs are fixed: v1.2.0-alpha.2, v1.2.0-alpha.3, v1.2.0-alpha.4
-     Each tag: Build + Publish + Notify(testing,regression)
-     |
-Step 5: Promote to Beta
-     |
-     QA + RM sign off alpha --> RM tags: v1.2.0-beta.1
-     +---> Same pipeline: Build + Publish + Notify IDP [MANUAL] environments=["uat"]
-     |                     RM clicks --> IDP deploys 1.2.0-beta.1 to UAT
-     |
-     Fix beta bugs --> v1.2.0-beta.2, v1.2.0-beta.3
-     |
-Step 6: Promote to RC
-     |
-     UAT team + RM sign off beta --> RM tags: v1.2.0-rc.1
-     +---> Same pipeline: Build + Publish + Notify IDP [MANUAL] environments=["pilot"]
-     |                     RM clicks --> IDP deploys 1.2.0-rc.1 to pilot/preprod
-     |
-     Fix critical issues --> v1.2.0-rc.2
-     |
-Step 7: Production release
-     |
-     UAT team + Product + RM sign off RC --> RM tags: v1.2.0 (on release/1.2 branch)
-     +---> Same pipeline: Build + Publish + Notify IDP [MANUAL] environments=["production"]
-     |                     RM clicks --> IDP deploys 1.2.0 to production
-     |
-Step 8: Merge release to main
-     |
-     MR release/1.2 --> main (no squash, no rebase)
-     Back-merge main into any active release branches
-     Delete release/1.2
+Step 1: Release Manager creates release/1.2 from main
+        Push triggers: Prepare + Build + SAST (no publish, no tag)
+Step 2: Merge features into release/1.2 (Build + SAST again)
+Step 3: RM tags v1.2.0-alpha.1 -> Build + Publish 1.2.0-alpha.1 + Notify(testing,regression) [MANUAL]
+Step 4: Stabilize - more alpha tags as bugs are fixed
+Step 5: RM tags v1.2.0-beta.1 -> Notify(uat) [MANUAL]
+Step 6: RM tags v1.2.0-rc.1 -> Notify(pilot) [MANUAL]
+Step 7: RM tags v1.2.0 -> Notify(production) [MANUAL]
+Step 8: MR release/1.2 -> main, back-merge, delete release branch
 ```
 
 ### 2.3. Hotfix (Section 3.5.3)
 
 ```
-Production issue detected (P0/critical)
-     |
-     v
-Release Manager creates hotfix/1.2.1 from main (z = next patch)
-     |
-     +---> Push triggers: Prepare + Build (VERSION=0.0.0-dev.<SHA>)
-     |
-Developer applies minimal fix on hotfix/1.2.1
-     |
-     +---> Push triggers: Prepare + Build (code compiles, tests pass)
-     |
-Review + regression tests pass --> RM tags: v1.2.1
-     |
-     +---> Prepare: VERSION=1.2.1
-     +---> Build:   gradle bootJar -PbuildVersion=1.2.1
-     +---> Publish: harbor99.fawry.io/super-sof/<service>/openshift:1.2.1
-     +---> Notify IDP: [MANUAL] environments=["production"]
-     |                  RM clicks --> IDP deploys 1.2.1 to production
-     |
-MR hotfix/1.2.1 --> main
-Back-merge to active release branches if needed
-Delete hotfix/1.2.1
+Production issue (P0) -> RM creates hotfix/1.2.1 from main
+Push triggers: Prepare + Build (VERSION=0.0.0-dev.<SHA>)
+Apply minimal fix on hotfix/1.2.1
+Review + regression pass -> RM tags v1.2.1
+-> Build + Publish + Notify(production) [MANUAL]
+MR hotfix/1.2.1 -> main, back-merge, delete branch
 ```
 
 ### 2.4. Bugfix on Release Branch (Section 3.5.4)
 
 ```
-Bug found during alpha/beta testing on release/1.2
-     |
-     v
-Developer creates bugfix/BUG-101-fix-null-pointer from release/1.2
-     |
-     +---> Push triggers: Prepare + Build (VERSION=0.0.0-dev.<SHA>)
-     |
-Fix the bug, open MR into release/1.2 (with root-cause summary + Azure link)
-     |
-     +---> MR pipeline: Prepare + Build
-     |
-Merge into release/1.2 --> RM tags next alpha/beta version
-     (e.g. v1.2.0-alpha.5 which triggers full publish pipeline)
+Bug found during alpha/beta on release/1.2
+Developer creates bugfix/BUG-101-... from release/1.2
+Push triggers: Prepare + Build
+MR into release/1.2 -> RM tags next alpha/beta version
 ```
 
 ### 2.5. Release Train -- Multiple Services (Section 4)
 
-When releasing multiple super-sof services together:
-
 ```
 Release Train: RT-2026.04
-
 release-manifest.yaml:
   release_id: "RT-2026.04"
   projects:
@@ -372,14 +340,12 @@ release-manifest.yaml:
     - ledger-service: v1.1.0
 
 Deploy order (dependency-aware):
-  1. sof-core (if updated) -- shared proto stubs
-  2. shared-kernel (if updated) -- Kafka + outbox
-  3. merchant-configuration-service -- no service deps
-  4. account-management-service -- depends on merchant-config via gRPC
-  5. ledger-service -- depends on account-management via gRPC
+  1. sof-core (if updated)
+  2. shared-kernel (if updated)
+  3. merchant-configuration-service
+  4. account-management-service
+  5. ledger-service
 ```
-
-Each service is tagged independently, each pipeline runs independently, but the Release Manager coordinates the train and deploys in dependency order.
 
 ---
 
@@ -387,292 +353,117 @@ Each service is tagged independently, each pipeline runs independently, but the 
 
 ### 3.1. Prepare Stage
 
-**File**: `01-prepare/prepare.yml`
+**File**: [gitlab-ci-files/super-sof/01-prepare/prepare.yml](../gitlab-ci-files/super-sof/01-prepare/prepare.yml) (services) and [gitlab-ci-files/super-sof/01-prepare/dependency-prepare.yml](../gitlab-ci-files/super-sof/01-prepare/dependency-prepare.yml) (libraries: sof-core + shared-kernel)
 
-Current bugs in the existing file:
-- Reads `settings.gradle.kts` but ALL services use `settings.gradle` (Groovy syntax with single quotes)
-- Reads version from `gradle.properties` but most services DON'T have `gradle.properties` -- and the strategy says version MUST come from Git tags
-- No `build-info.json` generation
-
-New logic:
+Implemented: tag-based VERSION extraction, Groovy `settings.gradle` parsing, `build-info.json` generation, dotenv export of `APPLICATION_NAME` / `VERSION`.
 
 ```bash
-# Version from Git tag (strip v prefix) or dev SHA for branches
 if [ -n "$CI_COMMIT_TAG" ]; then
   VERSION=$(echo "$CI_COMMIT_TAG" | sed 's/^v//')
 else
   VERSION="0.0.0-dev.${CI_COMMIT_SHORT_SHA}"
 fi
-
-# App name from settings.gradle (Groovy: rootProject.name = 'foo')
 APPLICATION_NAME=$(grep "rootProject.name" settings.gradle | sed "s/.*'\\(.*\\)'.*/\\1/")
-
-# Generate build-info.json (section 5.6 of strategy)
-cat > build-info.json <<BUILDEOF
-{
-  "version": "${VERSION}",
-  "git_commit": "${CI_COMMIT_SHA}",
-  "git_branch": "${CI_COMMIT_BRANCH:-${CI_COMMIT_TAG}}",
-  "build_id": "${CI_PIPELINE_ID}",
-  "build_time": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "pipeline_url": "${CI_PIPELINE_URL}"
-}
-BUILDEOF
 ```
-
-Exports as dotenv: `APPLICATION_NAME`, `VERSION`, `APPLICATION_VERSION`
-Artifacts: `build-info.json`
 
 ### 3.2. Build Stage
 
-**File**: `02-build/build.yml`
+**File**: [gitlab-ci-files/super-sof/02-build/build.yml](../gitlab-ci-files/super-sof/02-build/build.yml) (services) and [gitlab-ci-files/super-sof/02-build/dependency-build.yml](../gitlab-ci-files/super-sof/02-build/dependency-build.yml) (libraries)
 
-Current bugs in the existing file:
-- Uses `gradlew` without `./` prefix
-- No version injection via `-PbuildVersion`
-- Missing `build-info.json` in artifacts
-
-```yaml
-script:
-  - chmod +x ./gradlew
-  - ./gradlew bootJar --no-daemon --stacktrace -PbuildVersion=${VERSION}
-artifacts:
-  paths:
-    - build/libs/*.jar
-    - build-info.json
-```
-
-The `-PbuildVersion=${VERSION}` injects the version into the JAR. This requires a small prerequisite change in each service's `build.gradle` (see section 5 below).
+Implemented: uses pre-installed `gradle` command (no wrapper download in restricted CI network), passes `-PbuildVersion`, `-PNexusGroupUrl`, `-PNexusUsername`, `-PNexusPassword`.
 
 ### 3.3. SAST
 
-**File**: `03-security/sast.yml` -- **already correct**, no changes needed.
+**File**: [gitlab-ci-files/super-sof/03-security/sast.yml](../gitlab-ci-files/super-sof/03-security/sast.yml) -- Implemented.
 
 ### 3.4. Publish OpenShift Image
 
-**File**: `04-publish/publish_openshift_image.yml`
+**File**: [gitlab-ci-files/super-sof/04-publish/publish_openshift_image.yml](../gitlab-ci-files/super-sof/04-publish/publish_openshift_image.yml)
 
-Two jobs:
+Implemented: two rule branches.
 
-**a) Publish Versioned Image (automatic on tags)**
-- Rule: `$CI_COMMIT_TAG =~ /^v/`
-- Image: `harbor99.fawry.io/super-sof/<service>/openshift:<VERSION>`
-- Injects artifact metadata as Docker build args per strategy section 5.6:
-
-```bash
-docker build \
-  --build-arg VERSION=${VERSION} \
-  --build-arg GIT_COMMIT=${CI_COMMIT_SHA} \
-  --build-arg BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
-  -t ${FULL_IMAGE}:${VERSION} .
-```
-
-**b) Publish Feature Image (manual on feature/bugfix/hotfix branches)**
-- Rule: `$CI_COMMIT_BRANCH =~ /^(feature|bugfix|hotfix)\//` with `when: manual`
-- Image: `harbor99.fawry.io/super-sof/<service>/openshift:sha-${CI_COMMIT_SHORT_SHA}`
-- Purpose: allows developers to deploy to feature QA environments (section 3.5.1 step 3)
+- **Versioned Image** on `$CI_COMMIT_TAG =~ /^v/` -- automatic, image `harbor99.fawry.io/super-sof/<service>/openshift:<VERSION>`, with `--build-arg VERSION/GIT_COMMIT/BUILD_TIME`.
+- **Feature Image** on `$CI_COMMIT_BRANCH =~ /^(feature|bugfix|hotfix)\//` -- manual, image tag `sha-${CI_COMMIT_SHORT_SHA}`.
 
 ### 3.5. Container Scan
 
-**File**: `03-security/container_scan.yml` -- **already correct**, no changes needed.
+**File**: [gitlab-ci-files/super-sof/03-security/container_scan.yml](../gitlab-ci-files/super-sof/03-security/container_scan.yml) -- Implemented (still allows `release/*` branches in addition to tags; tighten if desired).
 
 ### 3.6. Notify IDP
 
-**File**: `05-notify/notify_idp.yml` -- **DOES NOT EXIST YET** (referenced in `.super-sof.gitlab-ci.yml` but never created)
-
-The core innovation vs revamp-gw: each tag pattern unlocks only the appropriate environments:
-
-```yaml
-rules:
-  - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+-alpha\./
-    variables: { ENVIRONMENTS: '["testing","regression"]' }
-    when: manual
-  - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+-beta\./
-    variables: { ENVIRONMENTS: '["uat"]' }
-    when: manual
-  - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+-rc\./
-    variables: { ENVIRONMENTS: '["pilot"]' }
-    when: manual
-  - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
-    variables: { ENVIRONMENTS: '["production"]' }
-    when: manual
-```
-
-This enforces: "same artifact, new environment" and "Release Manager is accountable for the release gate."
+**File**: [gitlab-ci-files/super-sof/05-notify/notify_idp.yml](../gitlab-ci-files/super-sof/05-notify/notify_idp.yml) -- Implemented with stage-aware environment mapping.
 
 ### 3.7. Dockerfile
 
-**File**: `Dockerfile` -- **already exists** and matches revamp-gw. Only addition: `build-info.json` copy + metadata ARGs.
+**File**: [gitlab-ci-files/super-sof/Dockerfile](../gitlab-ci-files/super-sof/Dockerfile) -- Implemented with `ARG VERSION/GIT_COMMIT/BUILD_TIME` + `COPY build-info.json`.
 
-Current Dockerfile is identical to revamp-gw. Updated version adds build metadata:
+### 3.8. Library Publish to Nexus
 
-```dockerfile
-FROM harbor99.fawry.io/devops/ubi9/openjdk-21-runtime:1.24-2.1771324986
-
-ARG VERSION=0.0.0-SNAPSHOT
-ARG GIT_COMMIT=unknown
-ARG BUILD_TIME=unknown
-
-ENV TZ="Africa/Cairo" \
-    LANG="en_US.UTF-8" \
-    APP_VERSION=${VERSION} \
-    GIT_COMMIT=${GIT_COMMIT} \
-    BUILD_TIME=${BUILD_TIME} \
-    JAVA_OPTS="-XX:+UseG1GC -XX:MaxRAMPercentage=75.0 -XX:+UseContainerSupport -Djava.security.egd=file:/dev/./urandom -Doracle.jdbc.timezoneAsRegion=false"
-
-USER root
-
-RUN mkdir -p /app /data /var/log \
- && chgrp -R 0 /app /tmp /data /var/log \
- && chmod -R g=u /app /tmp \
- && chmod -R g+rwX /data /var/log
-
-COPY build/libs/*.jar /app/app.jar
-COPY build-info.json /app/build-info.json
-
-RUN chgrp 0 /app/app.jar /app/build-info.json \
- && chmod g=u /app/app.jar /app/build-info.json
-
-WORKDIR /app
-USER 1001
-EXPOSE 8080
-
-ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]
-```
-
-This means every running container can report its version:
-- `echo $APP_VERSION` --> `1.2.0-alpha.3`
-- `cat /app/build-info.json` --> full build metadata
-
-### 3.8. Publish Operator Image
-
-**File**: `04-publish/publish_operator.yml` -- **should be REMOVED or disabled**. It was copied from revamp-gw and still references `billing-service` and `gateway/` image path. Super-sof services don't need operator images.
+**File**: [gitlab-ci-files/super-sof/04-publish/dependency-nexus-publish.yml](../gitlab-ci-files/super-sof/04-publish/dependency-nexus-publish.yml) -- Implemented as a generic file used by both `sof-core` and (planned) `shared-kernel`. Triggers only on `v*` tags.
 
 ---
 
 ## 4. Key Differences from revamp-gw
 
-| Aspect | revamp-gw | super-sof (new) |
+| Aspect | revamp-gw | super-sof |
 |---|---|---|
-| Version source | `gradle.properties` + branch suffix | Git tag (strip `v` prefix) -- per section 3.4.1 |
-| Publish trigger | `release/*` branches + tags | Tags only (`v*`) -- per "deployment from tag" rule 3.4.2 |
-| Feature image | Not supported | Manual publish with `sha-<SHA>` tag -- per promotion table 3.6.1 |
-| Notify environments | All envs on tag, testing+regression on branch | Stage-aware: alpha/beta/rc/prod each unlock specific envs -- per 3.6.1 |
-| Artifact metadata | None | VERSION, GIT_COMMIT, BUILD_TIME injected into image -- per 5.6 |
-| build-info.json | None | Generated in Prepare, embedded in image -- per 5.6 |
-| Operator image | Yes (billing-service) | Not needed |
+| Version source | `gradle.properties` + branch suffix | Git tag (strip `v` prefix) |
+| Publish trigger | `release/*` branches + tags | Tags only (`v*`) for versioned image; manual SHA image for feature/bugfix/hotfix |
+| Feature image | Not supported | Manual publish with `sha-<SHA>` tag |
+| Notify environments | All envs on tag | Stage-aware (alpha/beta/rc/prod) |
+| Artifact metadata | None | VERSION, GIT_COMMIT, BUILD_TIME injected into image |
+| build-info.json | None | Generated in Prepare, embedded in image |
+| Operator image | Yes (billing-service) | Removed |
 | Settings file | `settings.gradle.kts` (Kotlin) | `settings.gradle` (Groovy) |
 | Image path | `gateway/$CI_PROJECT_NAME` | `super-sof/$CI_PROJECT_NAME` |
-| Dependencies | Nexus `Gateway` repo | Nexus `super-sof-releases` + `super-sof-proxy` |
-| Shared libs | `fawry-gateway-platform` (1 lib) | `sof-core` + `shared-kernel` (2 libs) |
-| Rollback | Not defined | Redeploy previous production tag -- per 3.4.3 |
+| Dependencies | Nexus `Gateway` repo | Nexus `super-sof` group + `sof-core` hosted |
+| Shared libs | `fawry-gateway-platform` | `sof-core` + `shared-kernel` |
+| Library publish | n/a | Generic `.dependency-nexus.gitlab-ci.yml` covers both libs |
+| Rollback | Not defined | Redeploy previous production tag |
 
 ---
 
-## 5. Prerequisite: Service `build.gradle` Changes
+## 5. Service `build.gradle` Changes (DONE for in-tree services)
 
-### 5.1. Version Injection (ALL services)
+### 5.1. Version Injection
 
-Each service's `build.gradle` currently has:
-```groovy
-version = '1.0.0-SNAPSHOT'
-```
-
-This should become:
 ```groovy
 version = findProperty('buildVersion') ?: '0.0.0-SNAPSHOT'
 ```
 
-And the CI Build step passes `-PbuildVersion=${VERSION}`. This ensures:
-- **Local dev**: version defaults to `0.0.0-SNAPSHOT` (placeholder, no version bumps in feature branches)
-- **CI tag build**: version comes from Git tag via the Prepare stage (e.g. `1.2.0-alpha.1`)
+CI passes `-PbuildVersion=${VERSION}`.
 
-### 5.2. Nexus Repository (ALL services that depend on sof-core)
+### 5.2. Nexus Repository (services that depend on sof-core)
 
-Current (all services):
-```groovy
-repositories {
-    mavenCentral()
-    mavenLocal()
-}
-```
+See §0.4. Use the `super-sof` group URL.
 
-Updated:
-```groovy
-repositories {
-    maven {
-        name = 'SuperSofReleases'
-        url = uri("https://nexus.zone10.fawry.io/repository/super-sof-releases/")
-        credentials {
-            username = findProperty('NexusUsername') ?: ''
-            password = findProperty('NexusPassword') ?: ''
-        }
-    }
-    maven {
-        name = 'SuperSofProxy'
-        url = uri("https://nexus.zone10.fawry.io/repository/super-sof-proxy/")
-    }
-    mavenLocal()
-}
-```
+### 5.3. Per-service status
 
-### 5.3. Services Requiring This Change
+| Repo | version line | Has sof-core dep | build.gradle updated locally |
+|------|-------------|-------------------|----------------------------|
+| `merchant-configuration-service` | findProperty | yes | yes |
+| `account-management-service` | findProperty | yes | yes |
+| `config-server` | findProperty | yes | yes |
+| `debit-transaction-service` | findProperty | yes | yes |
+| `payment-notification-service` | findProperty | yes | yes |
+| `ledger-service` | findProperty | yes | yes |
+| `sof-api-gateway-transformers` | placeholder | no (uses fawry-platform) | partial |
+| `sof-ledger-test-producer` | placeholder | no | not yet |
+| `balance-and-financial-reporting-service` | placeholder | yes | not yet |
 
-| Repo | version line | Has sof-core dep | Has gradle.properties |
-|------|-------------|-------------------|----------------------|
-| `merchant-configuration-service` | `version = '1.0.0-SNAPSHOT'` | yes | no |
-| `account-management-service` | `version = '1.0.0-SNAPSHOT'` | yes | no |
-| `config-server` | `version = '1.0.0-SNAPSHOT'` | yes | no |
-| `debit-transaction-service` | `version = '1.0.0-SNAPSHOT'` | yes | yes (jvmargs only) |
-| `payment-notification-service` | `version = '1.0.0-SNAPSHOT'` | yes | no |
-| `ledger-service` | `version = '1.0.0-SNAPSHOT'` | yes | no |
-| `sof-api-gateway-transformers` | `version = '1.0.0-SNAPSHOT'` | no (uses fawry-platform) | no |
-| `sof-ledger-test-producer` | `version = '1.0.0-SNAPSHOT'` | no | no |
+### 5.4. Library Publishing (sof-core) -- DONE
 
-### 5.4. Library Publishing (sof-core)
+`sof-core/build.gradle` now publishes to Nexus hosted `sof-core` repo via the generic `dependency-nexus-publish.yml`.
 
-`sof-core/build.gradle` currently publishes to `mavenLocal` only. Need to add Nexus publishing:
+### 5.5. Library Publishing (shared-kernel) -- PENDING
 
-```groovy
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-            groupId = 'com.fawry.sof'
-            artifactId = 'sof-core'
-        }
-    }
-    repositories {
-        maven {
-            name = 'SuperSofReleases'
-            url = uri("https://nexus.zone10.fawry.io/repository/super-sof-releases/")
-            credentials {
-                username = findProperty('NexusUsername') ?: ''
-                password = findProperty('NexusPassword') ?: ''
-            }
-        }
-    }
-}
-```
-
-### 5.5. Library Publishing (shared-kernel)
-
-`shared-kernel/build.gradle` currently has:
-```groovy
-publishing {
-    // publishToMavenLocal only (per platform choice). No remote repo block by design.
-}
-```
-
-Need to add the same Nexus repository block inside the `subprojects` publishing closure.
+Still needs Nexus repository block in `subprojects` publishing closure + `.gitlab-ci.yml` in the repo pointing to `.dependency-nexus.gitlab-ci.yml`.
 
 ---
 
 ## 6. Pipeline Entry Points
 
-### 6.1. Service Pipeline: `.super-sof.gitlab-ci.yml`
-
-**Bug**: Current file says `superinclude:` instead of `include:` (typo)
+### 6.1. Service Pipeline: [gitlab-ci-files/super-sof/.super-sof.gitlab-ci.yml](../gitlab-ci-files/super-sof/.super-sof.gitlab-ci.yml)
 
 ```yaml
 include:
@@ -687,7 +478,8 @@ include:
   - local: 'super-sof/05-notify/notify_idp.yml'
 ```
 
-Each service repo `.gitlab-ci.yml`:
+Each service repo `.gitlab-ci.yml` (target form):
+
 ```yaml
 include:
   - project: 'devops/ci-cd/gitlab-ci-files'
@@ -695,31 +487,19 @@ include:
     file: 'super-sof/.super-sof.gitlab-ci.yml'
 ```
 
-### 6.2. sof-core Library Pipeline: `.sof-core.gitlab-ci.yml`
-
-**Bug**: Current file doesn't include the Nexus publish step.
+### 6.2. Library Pipeline (sof-core + shared-kernel): [gitlab-ci-files/super-sof/.dependency-nexus.gitlab-ci.yml](../gitlab-ci-files/super-sof/.dependency-nexus.gitlab-ci.yml)
 
 ```yaml
 include:
   - local: Common/variables.yml
   - local: 'super-sof/00-init/variables.yml'
   - local: 'super-sof/00-init/stages.yml'
-  - local: 'super-sof/01-prepare/sof-core-prepare.yml'
-  - local: 'super-sof/02-build/sof-core-build.yml'
-  - local: 'super-sof/04-publish/sof-core-nexus-publish.yml'
+  - local: 'super-sof/01-prepare/dependency-prepare.yml'
+  - local: 'super-sof/02-build/dependency-build.yml'
+  - local: 'super-sof/04-publish/dependency-nexus-publish.yml'
 ```
 
-### 6.3. shared-kernel Library Pipeline: `.shared-kernel.gitlab-ci.yml` (NEW)
-
-```yaml
-include:
-  - local: Common/variables.yml
-  - local: 'super-sof/00-init/variables.yml'
-  - local: 'super-sof/00-init/stages.yml'
-  - local: 'super-sof/01-prepare/shared-kernel-prepare.yml'
-  - local: 'super-sof/02-build/shared-kernel-build.yml'
-  - local: 'super-sof/04-publish/shared-kernel-nexus-publish.yml'
-```
+The generic file supports BOTH `sof-core` and `shared-kernel`. Workflow rules in `00-init/variables.yml` switch `MODULE_NAME` and `NEXUS_PUBLISH_URL` based on `$CI_PROJECT_NAME`.
 
 ---
 
@@ -749,93 +529,337 @@ flowchart TB
 
 ---
 
-## 8. Existing Pipeline Files -- Bug Report
+## 8. Existing Pipeline Files -- Status
 
-All files in `gitlab-ci-files/super-sof/` with current status:
-
-| File | Current Status | Bugs / Issues |
-|---|---|---|
-| `00-init/stages.yml` | **OK** | No changes needed |
-| `00-init/variables.yml` | **OK** | No changes needed |
-| `.super-sof.gitlab-ci.yml` | **BUG** | Says `superinclude:` instead of `include:` (typo). Also includes `publish_operator.yml` which is wrong. |
-| `.sof-core.gitlab-ci.yml` | **BUG** | Missing `sof-core-nexus-publish.yml` include. Only runs on `develop` branch (should also run on tags). |
-| `01-prepare/prepare.yml` | **BUG** | 1) Reads `gradle.properties` for version -- most services don't have it. 2) Reads `settings.gradle.kts` -- services use `settings.gradle` (Groovy). 3) No `build-info.json`. |
-| `01-prepare/sof-core-prepare.yml` | **BUG** | 1) VERSION hardcoded to `1.0.0-SNAPSHOT-${CI_PIPELINE_ID}` instead of from tags. 2) Only runs on `develop` branch. |
-| `02-build/build.yml` | **BUG** | 1) Uses `gradlew` without `./` prefix. 2) No version injection via `-PbuildVersion`. 3) Missing `build-info.json` in artifacts. |
-| `02-build/sof-core-build.yml` | **BUG** | Only runs on `develop` branch. No version injection. |
-| `03-security/sast.yml` | **OK** | No changes needed |
-| `03-security/container_scan.yml` | **OK** | No changes needed |
-| `04-publish/publish_openshift_image.yml` | **OK-ish** | Works but doesn't pass build-arg metadata. Needs minor update. |
-| `04-publish/publish_operator.yml` | **REMOVE** | Copied from revamp-gw, references `billing-service` and `gateway/` path. Not needed for super-sof. |
-| `04-publish/sof-core-nexus-publish.yml` | **BUG** | 1) Publish command is **commented out**. 2) Module names in echo are wrong (says "shared-domain, shared-util" -- those are revamp-gw modules). 3) Rule uses `release/*` tag pattern -- need to align. |
-| `Dockerfile` | **OK** | Same as revamp-gw, works. Can optionally add build-info.json COPY. |
-| `05-notify/notify_idp.yml` | **MISSING** | Referenced in `.super-sof.gitlab-ci.yml` but file was never created. |
+| File | Status |
+|---|---|
+| [00-init/stages.yml](../gitlab-ci-files/super-sof/00-init/stages.yml) | OK |
+| [00-init/variables.yml](../gitlab-ci-files/super-sof/00-init/variables.yml) | OK except `shared-kernal` typo |
+| [.super-sof.gitlab-ci.yml](../gitlab-ci-files/super-sof/.super-sof.gitlab-ci.yml) | Fixed (was `superinclude`) |
+| [.dependency-nexus.gitlab-ci.yml](../gitlab-ci-files/super-sof/.dependency-nexus.gitlab-ci.yml) | New, generic for sof-core + shared-kernel |
+| [01-prepare/prepare.yml](../gitlab-ci-files/super-sof/01-prepare/prepare.yml) | Fixed (tag-based, Groovy parsing, build-info.json) |
+| [01-prepare/dependency-prepare.yml](../gitlab-ci-files/super-sof/01-prepare/dependency-prepare.yml) | New (generic) |
+| [02-build/build.yml](../gitlab-ci-files/super-sof/02-build/build.yml) | Fixed (uses `gradle` command, version injection, build-info artifact) |
+| [02-build/dependency-build.yml](../gitlab-ci-files/super-sof/02-build/dependency-build.yml) | New (generic) |
+| [03-security/sast.yml](../gitlab-ci-files/super-sof/03-security/sast.yml) | OK |
+| [03-security/container_scan.yml](../gitlab-ci-files/super-sof/03-security/container_scan.yml) | OK (allows release/* branches; tighten if desired) |
+| [04-publish/publish_openshift_image.yml](../gitlab-ci-files/super-sof/04-publish/publish_openshift_image.yml) | Fixed (build-arg metadata + manual SHA publish for feature/bugfix/hotfix) |
+| [04-publish/dependency-nexus-publish.yml](../gitlab-ci-files/super-sof/04-publish/dependency-nexus-publish.yml) | Fixed (publish active, generic) |
+| [Dockerfile](../gitlab-ci-files/super-sof/Dockerfile) | Fixed (ARG metadata + COPY build-info.json) |
+| [05-notify/notify_idp.yml](../gitlab-ci-files/super-sof/05-notify/notify_idp.yml) | New, stage-aware mapping |
+| `04-publish/publish_operator.yml` | Removed |
 
 ---
 
-## 9. Files Summary -- Full Action List
+## 9. Files Summary -- Action List
 
-### Existing files to FIX:
+### 9.1. Completed (CI pipeline)
 
-| File | Action | What to Fix |
+| File | Action | Result |
 |---|---|---|
-| `.super-sof.gitlab-ci.yml` | **Fix** | `superinclude` → `include`, remove operator publish |
-| `.sof-core.gitlab-ci.yml` | **Fix** | Add nexus publish include, fix branch rules |
-| `01-prepare/prepare.yml` | **Fix** | Tag-based version, Groovy parsing, build-info.json |
-| `01-prepare/sof-core-prepare.yml` | **Fix** | Tag-based version, remove develop-only |
-| `02-build/build.yml` | **Fix** | `./gradlew`, `-PbuildVersion`, build-info.json artifact |
-| `02-build/sof-core-build.yml` | **Fix** | Remove develop-only, add version injection |
-| `04-publish/publish_openshift_image.yml` | **Fix** | Add `--build-arg` metadata |
-| `04-publish/sof-core-nexus-publish.yml` | **Fix** | Uncomment publish, fix module names, fix credentials |
+| `.super-sof.gitlab-ci.yml` | Fixed | `superinclude` -> `include`, removed operator publish |
+| `.dependency-nexus.gitlab-ci.yml` | Created | Generic library pipeline (sof-core + shared-kernel) |
+| `01-prepare/prepare.yml` | Fixed | Tag-based version, Groovy parsing, build-info.json |
+| `01-prepare/dependency-prepare.yml` | Created | Library prepare (uses `MODULE_NAME` from workflow rules) |
+| `02-build/build.yml` | Fixed | `gradle` command, `-PbuildVersion`, build-info artifact |
+| `02-build/dependency-build.yml` | Created | Library build, passes Nexus group URL |
+| `04-publish/publish_openshift_image.yml` | Fixed | `--build-arg` metadata + manual SHA publish |
+| `04-publish/dependency-nexus-publish.yml` | Fixed | Publish active; uses dynamic `NEXUS_PUBLISH_URL` |
+| `05-notify/notify_idp.yml` | Created | Stage-aware (alpha -> testing/regression, beta -> uat, rc -> pilot, prod -> production) |
+| `04-publish/publish_operator.yml` | Removed | Was copied from revamp-gw |
+| `Dockerfile` | Fixed | ARG metadata + COPY build-info.json |
+| `sof-core/build.gradle` | Updated | Added Nexus publishing block |
+| 6 service `build.gradle` files | Updated locally | Version property + Nexus group URL (push pending per repo) |
 
-### New files to CREATE:
+### 9.2. Pending
 
-| File | Action | Purpose |
+| Item | Owner | Notes |
 |---|---|---|
-| `05-notify/notify_idp.yml` | **Create** | Stage-aware IDP notification (alpha/beta/rc/prod) |
-| `.shared-kernel.gitlab-ci.yml` | **Create** | shared-kernel pipeline entry point |
-| `01-prepare/shared-kernel-prepare.yml` | **Create** | Prepare for shared-kernel (multi-module) |
-| `02-build/shared-kernel-build.yml` | **Create** | Build shared-kernel modules |
-| `04-publish/shared-kernel-nexus-publish.yml` | **Create** | Publish shared-kernel to Nexus |
-
-### Files to REMOVE:
-
-| File | Action | Reason |
-|---|---|---|
-| `04-publish/publish_operator.yml` | **Remove** | Copied from revamp-gw, references billing-service, not applicable |
+| Fix `shared-kernal` typo in `00-init/variables.yml` | DevOps | One-line fix |
+| Helm port fixes (4 charts) | DevOps | This round - see §13 |
+| Rename `velocity-fraud-service` Chart.yaml | DevOps | This round - see §13 |
+| Helm Secret block + envFromSecret for DB creds (8 charts) | DevOps | Deferred (next round) |
+| Populate ConfigMap content per service (8 charts) | DevOps | Deferred (next round; design in §12) |
+| `application.properties` port alignment | Dev per service | See §14 |
+| Each service repo replaces custom `.gitlab-ci.yml` with shared include | Dev per repo | Pending |
+| `shared-kernel`: add `.gitlab-ci.yml` + Nexus publishing block | Dev | Pending |
+| Common-services scope decision (`velocity-and-fraud-detection-service`, `user-management-service`) | DevOps + Lead | Open |
+| Publish `fawry-api-gateway-starter` + `fawry-gateway-transformation-api` to Nexus | DevOps | Unblocks `sof-api-gateway-transformers` build |
+| Create `balance-and-financial-reporting-service` Helm chart | DevOps | Deferred |
+| Create `sof-ledger-test-producer` Helm chart (if deploying) | DevOps | Open question |
 
 ---
 
-## 10. All Impacted Repos
+## 10. All Impacted Repos -- Adoption Status
 
 ### Service Repos (use `.super-sof.gitlab-ci.yml`)
 
-| Repo | Pipeline File | Ports | Dependencies | Status |
+| Repo | Wiki Ports | Has Local CI | Adoption | Helm Status |
 |---|---|---|---|---|
-| `super-sof/merchant-configuration-service` | `.super-sof.gitlab-ci.yml` | REST 8080 + gRPC 9090 | sof-core | **READY** -- needs build.gradle change |
-| `super-sof/account-management-service` | `.super-sof.gitlab-ci.yml` | REST 8081 + gRPC 9091 | sof-core | **READY** -- needs build.gradle change |
-| `super-sof/config-server` | `.super-sof.gitlab-ci.yml` | REST 8080 | sof-core, Redis | **READY** -- needs build.gradle change |
-| `super-sof/debit-transaction-service` | `.super-sof.gitlab-ci.yml` | REST 8080 + gRPC 9090 | sof-core | **READY** -- needs build.gradle change |
-| `super-sof/payment-notification-service` | `.super-sof.gitlab-ci.yml` | REST 8080 | sof-core | **READY** -- needs build.gradle change |
-| `super-sof/ledger-service` | `.super-sof.gitlab-ci.yml` | REST 8082 + gRPC 9082 | sof-core, Kafka | **READY** -- needs build.gradle change (Spring Boot 3.2.2) |
-| `super-sof/sof-api-gateway-transformers` | `.super-sof.gitlab-ci.yml` | REST 8080 | fawry-platform libs | **BLOCKED** -- needs fawry-platform deps in Nexus |
-| `super-sof/sof-ledger-test-producer` | `.super-sof.gitlab-ci.yml` | REST 8099 | none | **READY** -- test utility, confirm if needs deploy pipeline |
+| `super-sof/merchant-configuration-service` | 8080 / 9090 | yes (custom) | not yet on shared include | OK |
+| `super-sof/account-management-service` | 8081 / 9091 | yes (custom) | not yet on shared include | OK |
+| `super-sof/config-server` | 8119 / 9119 | yes (custom) | not yet on shared include | port mismatch |
+| `super-sof/debit-transaction-service` | 8086 / 9096 | yes (custom) | not yet on shared include | port mismatch |
+| `super-sof/payment-notification-service` | 8085 / 9095 | yes (custom) | not yet on shared include | port mismatch + image bug |
+| `super-sof/ledger-service` | 8082 / 9092 | yes (custom) | not yet on shared include | gRPC port off (9082 vs 9092) |
+| `super-sof/balance-and-financial-reporting-service` | 8089 / 9099 | yes (custom) | not yet on shared include | no Helm chart |
+| `super-sof/sof-api-gateway-transformers` | 8110 / 9110 | no | not yet | app server.port = 8080 (dev ticket) |
+| `super-sof/sof-ledger-test-producer` | 8099 / none | no | not yet | no Helm chart |
 
-### Library Repos (publish to Nexus, no Docker image)
+### Library Repos (use `.dependency-nexus.gitlab-ci.yml`)
 
-| Repo | Pipeline File | Coordinates | Consumers | Status |
-|---|---|---|---|---|
-| `super-sof/sof-core` | `.sof-core.gitlab-ci.yml` | `com.fawry.sof:sof-core` | 6 services | **READY** -- needs Nexus publishing in build.gradle |
-| `super-sof/shared-kernel` | `.shared-kernel.gitlab-ci.yml` | `com.fawry.shared.kernel:core-*` | none yet (future) | **READY** -- needs Nexus publishing + new pipeline files |
+| Repo | Coordinates | Consumers | Adoption |
+|---|---|---|---|
+| `super-sof/sof-core` | `com.fawry.sof:sof-core` | 7 services | adopted |
+| `super-sof/shared-kernel` | `com.fawry.shared.kernel:core-*` | balance-reporting (via shared-kernel-message), more later | not yet |
 
-### Empty Repos (no source code, pipeline not possible yet)
+### Common-services Repos (scope decision pending)
+
+| Repo | Type | Uses sof-core | Decision Needed |
+|---|---|---|---|
+| `common-services/velocity-and-fraud-detection-service` | Spring Boot service (Java 21, gRPC, Kafka) | yes | Use `.super-sof.gitlab-ci.yml`? Helm chart already in `super-sof/` |
+| `common-services/user-management-service` | Spring Boot service (Java 21, JWT, gRPC) | yes | Use `.super-sof.gitlab-ci.yml`? No Helm chart yet |
+| `common-services/fawry-api-gateway` | Spring starter library | no | Use `.dependency-nexus.gitlab-ci.yml`? |
+| `common-services/fawry-gateway-transformation-api` | Library (interfaces) | no | Use `.dependency-nexus.gitlab-ci.yml`? |
+| `common-services/audit-trail` | Placeholder shell | no | Wait for code |
+
+### Empty Repos (no source code, pipeline + Helm not possible yet)
 
 | Repo | Status |
 |---|---|
-| `super-sof/balance-and-financial-reporting-service` | Empty clone |
 | `super-sof/payment-validation-service` | Empty clone |
 | `super-sof/refund-service` | Empty clone |
 | `super-sof/reversal-service` | Empty clone |
 | `super-sof/settlement-and-reconciliation-service` | Empty clone |
 | `super-sof/terminal-management-service` | Empty clone |
 
+---
+
+## 11. Helm Chart Status (super-sof-test environment)
+
+Argo CD: [argocd-infrastructure/application-sets/super-sof/non-prod/super-sof-test-appset.yaml](../argocd-infrastructure/application-sets/super-sof/non-prod/super-sof-test-appset.yaml) generates one Application per directory under `apps-helm-charts/super-sof/*`, with values file `values/super-sof-test-values.yaml` and `destination.namespace: super-sof-test`.
+
+### 11.1. Per-chart status
+
+| Service | Helm chart | Container ports | Probes | Service ports | ConfigMap | Secret | Image repo | Issues |
+|---|---|---|---|---|---|---|---|---|
+| account-management | exists | 8081 / 9091 OK | OK | OK | stub only | missing | OK | none |
+| merchant-configuration | exists | 8080 / 9090 OK | OK | OK | stub only | missing | OK | none |
+| ledger | exists | 8082 / 9082 | OK | OK | stub only | missing | OK | gRPC port should be 9092 (wiki) |
+| config-server | exists | 8080 only | wrong port | wrong port | stub only | missing | OK | container/probe/service ports should be 8119 + 9119 |
+| debit-transaction | exists | 8080 / 9090 | wrong port | wrong port | stub only | missing | OK | container/probe/service ports should be 8086 + 9096 |
+| payment-notification | exists | 8080 only | wrong port | wrong port | stub only | missing | **WRONG (`config-server/openshift`)** | container/probe/service ports should be 8085 + 9095; image repo copy-paste bug |
+| sof-api-gateway-transformers | exists | 8110 (svc 8080 -> 8110) | OK | OK | stub only | missing | OK | app `server.port=8080` mismatches Helm 8110 (dev ticket) |
+| velocity-and-fraud-detection-service | exists | 8116 / 9116 OK | OK | OK | stub only | missing | OK | `Chart.yaml` name is `velocity-fraud-service`, should match dir |
+| balance-and-financial-reporting-service | **missing** | - | - | - | - | - | - | chart not yet created (deferred) |
+| sof-ledger-test-producer | **missing** | - | - | - | - | - | - | chart not yet created (deferred) |
+
+### 11.2. Wiki vs App vs Helm port reconciliation
+
+| Service | Wiki HTTP / gRPC | App.properties HTTP / gRPC | Helm container HTTP / gRPC | Action |
+|---|---|---|---|---|
+| merchant-configuration | 8080 / 9090 | 8080 / 9090 | 8080 / 9090 | none |
+| account-management | 8081 / 9091 | 8081 / 9091 | 8081 / 9091 | none |
+| ledger-service | 8082 / **9092** | 8082 / 9082 | 8082 / 9082 | App + Helm move gRPC to 9092 |
+| payment-notification | 8085 / **9095** (active) | 8085 / -1 (disabled) | 8080 / none | Helm: HTTP 8085 + add gRPC 9095. App: enable gRPC on 9095. Image repo fix. |
+| debit-transaction | 8086 / **9096** | 8086 / 9086 | 8080 / 9090 | Helm: HTTP 8086 + gRPC 9096. App: gRPC 9086 -> 9096. |
+| sof-api-gateway-transformers | 8110 / 9110 | 8080 (no gRPC) | 8110 (svc 8080 -> 8110) | App: HTTP 8080 -> 8110 (dev ticket). Helm already correct. |
+| config-server | 8119 / 9119 | 8119 / 9119 | 8080 only | Helm: HTTP 8080 -> 8119 + add gRPC 9119. |
+| velocity-fraud | 8116 / 9116 | 8116 / 9116 (in common-services) | 8116 / 9116 | Rename Chart.yaml. |
+| balance-reporting | 8089 / 9099 | 8089 / 9099 | (no chart) | Defer chart creation. |
+
+---
+
+## 12. ConfigMap Content per Service (DESIGN -- deferred to next round)
+
+Each chart already mounts a ConfigMap at `/config/application.properties` via `SPRING_CONFIG_ADDITIONAL_LOCATION` and the volume mount in [base/templates/configmap.yaml](../apps-helm-charts/base/templates/configmap.yaml). The ConfigMap currently contains only `# Database` as a stub. The next implementation round will replace each stub with the body listed below.
+
+The ConfigMap's purpose is **environment binding** for the `super-sof-test` namespace:
+
+- Bind every `${VAR:default}` placeholder in the in-jar `application.properties`
+- Use K8s service DNS for sister-service gRPC peers (short name within same namespace)
+- Set every disabled-feature flag for things not implemented yet (Kafka, Redis, Eureka, optional gRPC clients)
+- Never hold a credential -- credentials come from a Helm Secret as env vars (deferred to next round)
+
+External dependencies in `super-sof-test` (per your inputs):
+
+- DB: external Oracle (host placeholder `11.95.0.209:1523/orcl` until a stable host is provided)
+- Kafka: not yet -- disable in apps where possible
+- Redis: not yet -- placeholder for `config-server`
+
+### 12.1. account-management-service
+
+```properties
+DB_HOST=11.95.0.209
+DB_PORT=1523
+DB_SERVICE=orcl
+DB_POOL_MAX=15
+DB_POOL_MIN=5
+LIQUIBASE_ENABLED=true
+GRPC_SERVER_PORT=9091
+CSP_VALIDATION_ENABLED=true
+MERCHANT_GRPC_ENABLED=true
+MERCHANT_SERVICE_HOST=merchant-configuration-service
+MERCHANT_SERVICE_GRPC_PORT=9090
+LEDGER_SERVICE_HOST=ledger-service
+LEDGER_SERVICE_GRPC_PORT=9092
+ACCOUNT_KAFKA_ENABLED=false
+EUREKA_ENABLED=false
+```
+
+### 12.2. merchant-configuration-service
+
+```properties
+DB_HOST=11.95.0.209
+DB_PORT=1523
+DB_SERVICE=orcl
+DB_POOL_MAX=10
+DB_POOL_MIN=5
+LIQUIBASE_ENABLED=true
+GRPC_SERVER_PORT=9090
+ACCOUNT_SERVICE_HOST=account-management-service
+ACCOUNT_SERVICE_GRPC_PORT=9091
+EUREKA_ENABLED=false
+```
+
+### 12.3. config-server
+
+```properties
+DB_HOST=11.95.0.209
+DB_PORT=1523
+DB_SERVICE=orcl
+DB_POOL_MAX=20
+DB_POOL_MIN=5
+LIQUIBASE_ENABLED=true
+GRPC_SERVER_PORT=9119
+EUREKA_ENABLED=false
+```
+
+### 12.4. debit-transaction-service
+
+```properties
+DB_HOST=11.95.0.209
+DB_PORT=1523
+DB_SERVICE=orcl
+LIQUIBASE_ENABLED=true
+GRPC_SERVER_PORT=9096
+DEBIT_GRPC_SERVER_PORT=9096
+ACCOUNT_MGMT_HOST=account-management-service
+ACCOUNT_MGMT_GRPC_PORT=9091
+MERCHANT_SERVICE_HOST=merchant-configuration-service
+MERCHANT_SERVICE_GRPC_PORT=9090
+KAFKA_AUTO_STARTUP=false
+EUREKA_ENABLED=false
+```
+
+### 12.5. ledger-service
+
+```properties
+DB_HOST=11.95.0.209
+DB_PORT=1523
+DB_SERVICE=orcl
+LIQUIBASE_ENABLED=true
+GRPC_SERVER_PORT=9092
+ACCOUNT_MGMT_HOST=account-management-service
+ACCOUNT_MGMT_GRPC_PORT=9091
+MERCHANT_CFG_HOST=merchant-configuration-service
+MERCHANT_CFG_GRPC_PORT=9090
+EUREKA_ENABLED=false
+```
+
+### 12.6. payment-notification-service
+
+```properties
+DB_HOST=11.95.0.209
+DB_PORT=1523
+DB_SERVICE=orcl
+LIQUIBASE_ENABLED=true
+GRPC_SERVER_PORT=9095
+ACCOUNT_MGMT_HOST=account-management-service
+ACCOUNT_MGMT_GRPC_PORT=9091
+MERCHANT_SERVICE_HOST=merchant-configuration-service
+MERCHANT_SERVICE_GRPC_PORT=9090
+CONFIG_SERVER_HOST=config-server
+CONFIG_SERVER_GRPC_PORT=9119
+VELOCITY_HOST=velocity-and-fraud-detection-service
+VELOCITY_GRPC_PORT=9116
+EUREKA_ENABLED=false
+```
+
+### 12.7. sof-api-gateway-transformers
+
+```properties
+LEDGER_SERVICE_URL=http://ledger-service:8082
+BALANCE_SERVICE_URL=http://balance-and-financial-reporting-service:8089
+DEBIT_SERVICE_URL=http://debit-transaction-service:8086
+PAYMENT_SERVICE_URL=http://payment-validation-service:8083
+REFUND_SERVICE_URL=http://refund-service:8084
+REVERSAL_SERVICE_URL=http://reversal-service:8087
+NOTIFICATION_SERVICE_URL=http://payment-notification-service:8085
+TMS_SERVICE_URL=http://terminal-management-service:8088
+SETTLEMENT_SERVICE_URL=http://settlement-and-reconciliation-service:8090
+MERCHANT_SERVICE_URL=http://merchant-configuration-service:8080
+ACCOUNT_SERVICE_URL=http://account-management-service:8081
+```
+
+### 12.8. velocity-and-fraud-detection-service (minimal binding; full content TBD)
+
+```properties
+DB_HOST=11.95.0.209
+DB_PORT=1523
+DB_SERVICE=orcl
+GRPC_SERVER_PORT=9116
+EUREKA_ENABLED=false
+```
+
+---
+
+## 13. Helm Action Items
+
+### 13.1. This round (port + image + chart-name fixes)
+
+| File | Action |
+|---|---|
+| [apps-helm-charts/super-sof/config-server/values/super-sof-test-values.yaml](../apps-helm-charts/super-sof/config-server/values/super-sof-test-values.yaml) | Container ports `http` 8080 -> 8119; add `grpc` 9119; probes 8080 -> 8119; service ports 8080 -> 8119 + add 9119 |
+| [apps-helm-charts/super-sof/debit-transaction-service/values/super-sof-test-values.yaml](../apps-helm-charts/super-sof/debit-transaction-service/values/super-sof-test-values.yaml) | Container ports `http` 8080 -> 8086, `grpc` 9090 -> 9096; probes 8080 -> 8086; service ports 8080 -> 8086, 9090 -> 9096 |
+| [apps-helm-charts/super-sof/payment-notification-service/values/super-sof-test-values.yaml](../apps-helm-charts/super-sof/payment-notification-service/values/super-sof-test-values.yaml) | Container ports `http` 8080 -> 8085 + add `grpc` 9095; probes 8080 -> 8085; service ports 8080 -> 8085 + add 9095. Fix image repo to `harbor99.fawry.io/super-sof/payment-notification-service/openshift` |
+| [apps-helm-charts/super-sof/ledger-service/values/super-sof-test-values.yaml](../apps-helm-charts/super-sof/ledger-service/values/super-sof-test-values.yaml) | gRPC container/service port 9082 -> 9092 |
+| [apps-helm-charts/super-sof/velocity-and-fraud-detection-service/Chart.yaml](../apps-helm-charts/super-sof/velocity-and-fraud-detection-service/Chart.yaml) | `name: velocity-fraud-service` -> `name: velocity-and-fraud-detection-service` |
+
+### 13.2. Next round (deferred)
+
+1. Add `secret.enabled: true` block with `stringData.DB_USERNAME` / `stringData.DB_PASSWORD` to all 8 service charts
+2. Add `container.envFromSecret.enabled: true` and `name: <service-name>` per [base/values.yaml](../apps-helm-charts/base/values.yaml) lines 41-43
+3. Replace `configMap.data.application.properties` stub with the per-service body from §12
+4. Decide on Vault migration strategy (sealed secrets, ESO, etc.)
+5. Create `balance-and-financial-reporting-service` Helm chart
+6. Decide whether `sof-ledger-test-producer` needs a Helm chart
+
+---
+
+## 14. App Properties Action Items (developer-side)
+
+These are one-line port changes in `src/main/resources/application.properties` to align with the wiki. Tracked as developer tickets per repo:
+
+- `ledger-service`: `grpc.server.port=${GRPC_SERVER_PORT:9092}` (was `9082`)
+- `debit-transaction-service`: `grpc.server.port=${DEBIT_GRPC_SERVER_PORT:${GRPC_SERVER_PORT:9096}}` (was `9086`)
+- `payment-notification-service`: enable gRPC server `grpc.server.port=${GRPC_SERVER_PORT:9095}` (currently `-1`)
+- `sof-api-gateway-transformers`: `server.port=${SERVER_PORT:8110}` (was `8080`)
+
+Until these happen, the apps will still bind to their old ports unless the env vars in §12 override them. Once the §12 ConfigMap content is applied, the env vars will steer all services to the wiki-aligned ports regardless of the in-jar default.
+
+---
+
+## 15. Environment Wiring Diagram (super-sof-test)
+
+```mermaid
+flowchart LR
+    subgraph cluster [super-sof-test namespace]
+        cm[ConfigMap<br/>application.properties<br/>NEXT ROUND] -->|"mount /config/application.properties"| pod[Service Pod]
+        sec[Secret<br/>DB_USERNAME, DB_PASSWORD<br/>NEXT ROUND] -->|envFrom| pod
+        pod -->|"gRPC svc DNS"| peer[Other super-sof Service]
+    end
+    pod -->|"JDBC"| ext[("External Oracle<br/>11.95.0.209:1523/orcl")]
+    kafka["Kafka NOT YET"] -.->|deferred| pod
+    redis["Redis NOT YET"] -.->|deferred| pod
+```
